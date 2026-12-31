@@ -30,15 +30,19 @@ it. Then `#include "edt/..."` directly.
 
 ## Building & testing
 
-Built through yae — the root `CMakeLists.txt` is yae-generated, so there is no
-separate standalone CMake build:
+From a clean checkout, create a locked [YAE](https://github.com/Sunday111/yae) workspace.
+Run builds and edit sources in its project worktree.
 
 ```sh
-yae build edt_tests
-yae run edt_tests
+yae workspace create ../edt-workspace --project_dir "$PWD" --locked
+cd ../edt-workspace/edt
+yae build --frozen edt_tests
+yae run --frozen edt_tests
 ```
 
-CI (`.github/workflows/tests.yml`) runs the same on every push. The repo carries
+CI runs these checks on pull requests and pushes to `main`. YAE generates the CMake files.
+
+The repo carries
 its own `.clang-format` / `.clang-tidy`; `yae format` and `yae tidy` must stay
 clean.
 
