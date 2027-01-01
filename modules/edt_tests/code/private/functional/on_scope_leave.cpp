@@ -24,7 +24,7 @@ TEST(OnScopeLeaveTest, RunsWhenScopeIsLeftByException)
 
     try
     {
-        auto guard = edt::OnScopeLeave([&] { ++calls; });
+        [[maybe_unused]] auto guard = edt::OnScopeLeave([&] { ++calls; });
         throw std::runtime_error("leaving");
     }
     catch (const std::runtime_error&)
