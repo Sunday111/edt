@@ -1,5 +1,7 @@
 #include "edt/pointer/intrusive_ptr.hpp"
 
+#include <memory>
+
 #include "gtest/gtest.h"
 
 namespace
@@ -33,7 +35,7 @@ struct OwningTraits
     static void AddReference(Counted* p) { ++p->refs; }
     static void ReleaseReference(Counted* p)
     {
-        if (--p->refs == 0) delete p;
+        if (--p->refs == 0) std::default_delete<Counted>{}(p);
     }
 };
 
@@ -61,9 +63,13 @@ TEST(IntrusivePtrTest, AssignmentFromOwnedMemberKeepsTheChildAlive)
             ASSERT_EQ(live, 2);
 
             if (move)
+            {
                 parent = std::move(parent->next);
+            }
             else
+            {
                 parent = parent->next;
+            }
 
             ASSERT_EQ(live, 1);
             ASSERT_EQ(parent.Get(), child);
@@ -87,9 +93,13 @@ TEST(IntrusivePtrTest, ConvertingAssignmentFromOwnedMemberKeepsTheChildAlive)
             OwnedNode* child = node.next.Get();
 
             if (move)
+            {
                 parent = std::move(node.next);
+            }
             else
+            {
                 parent = node.next;
+            }
 
             ASSERT_EQ(live, 1);
             ASSERT_EQ(parent.Get(), child);
